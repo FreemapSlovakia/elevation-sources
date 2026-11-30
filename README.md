@@ -93,6 +93,12 @@ DTM has data, so the growth closes the gaps between a DTM's edge and the
 coastline. The elevation API reads it after SRTM, for free reads too. It must
 stay out of `dem-pyramid`, whose prominence search takes nodata for the sea.
 
+`995-water` fills the OSM water areas no DTM covers — lagoons, estuaries and
+lakes such as the IJsselmeer — each at one flat level taken from the DTMs on
+and around it, built by `terrain-tiles`' `scripts/build-water.sh`. Its
+`source.tif` is on GEDTM30's grid in metres, its `mercator.tif` the usual
+z13 raster.
+
 The directory name without its number is what identifies a dataset
 downstream: `010-sk` becomes `sk`, `090-es-29` becomes `es_29` in the pyramid,
 and `terrain-tiles` credits `245-de_by` as `de_by`.
