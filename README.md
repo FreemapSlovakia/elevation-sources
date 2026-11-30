@@ -34,7 +34,7 @@ GDAL opens a VRT through the link with its relative sources intact.
 
 | Part | Meaning |
 | --- | --- |
-| `NNN` | Precedence. The first source covering a point answers for it, so a **lower number outranks a higher one**. `999-gedtm30` is the global fallback and every other source outranks it. `terrain-tiles` orders its sources by it too. |
+| `NNN` | Precedence. The first source covering a point answers for it, so a **lower number outranks a higher one**. `990-gedtm30` is the global fallback for land; only `999-ocean` ranks below it. `terrain-tiles` orders its sources by it too. |
 | `slug` | Lowercase. The dataset's id downstream, and up to its first `-` or `_` the **model** it belongs to, as the elevation API reports it: an ISO country code for a national model, the model's own id otherwise. `245-de_by` and `249-de_th` are both `de`, `090-es-29` is `es`, `340-sonny-gb` is `sonny`. |
 
 Numbers are spaced so a source can be inserted between two others without
@@ -85,6 +85,13 @@ This list is the superset. The Sonny datasets have no `mercator.tif`: they are
 served by the elevation API only — they bridge the gap between national data and
 GEDTM30, and fall back to SRTM where Sonny found no national lidar, which no
 field here distinguishes.
+
+`999-ocean` is 0 m over the oceans and nodata on land: the OSM water polygons
+(Caspian left out, its surface is −28 m) grown two z10 pixels inland, built by
+`terrain-tiles`' `scripts/build-ocean.sh`. Ranked last, it fills only where no
+DTM has data, so the growth closes the gaps between a DTM's edge and the
+coastline. The elevation API reads it after SRTM, for free reads too. It must
+stay out of `dem-pyramid`, whose prominence search takes nodata for the sea.
 
 The directory name without its number is what identifies a dataset
 downstream: `010-sk` becomes `sk`, `090-es-29` becomes `es_29` in the pyramid,
