@@ -87,10 +87,9 @@ GEDTM30, and fall back to SRTM where Sonny found no national lidar, which no
 field here distinguishes.
 
 `999-ocean` is 0 m over the oceans and nodata on land: the OSM water polygons
-(Caspian left out, its surface is −28 m) grown two z10 pixels inland, built by
-`terrain-tiles`' `scripts/build-ocean.sh`. Ranked last, it fills only where no
-DTM has data, so the growth closes the gaps between a DTM's edge and the
-coastline. The elevation API reads it after SRTM, for free reads too. It must
+(Caspian left out, its surface is −28 m) at z10, built by `terrain-tiles`'
+`scripts/build-ocean.sh`. Ranked last, it fills only where no DTM has data. The
+elevation API reads it after SRTM, for free reads too. It must
 stay out of `dem-pyramid`, whose prominence search takes nodata for the sea.
 
 `995-water` fills the OSM water areas no DTM covers — lagoons, estuaries and
