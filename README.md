@@ -34,7 +34,7 @@ GDAL opens a VRT through the link with its relative sources intact.
 
 | Part | Meaning |
 | --- | --- |
-| `NNN` | Precedence. The first source covering a point answers for it, so a **lower number outranks a higher one**. `990-gedtm30` is the global fallback for land; only `999-ocean` ranks below it. `terrain-tiles` orders its sources by it too. |
+| `NNN` | Precedence. The first source covering a point answers for it, so a **lower number outranks a higher one**. `990-gedtm30` is the global fallback for land; only its shading bands, `995-water` and `999-ocean` rank below it. `terrain-tiles` orders its sources by it too. |
 | `slug` | Lowercase. The dataset's id downstream, and up to its first `-` or `_` the **model** it belongs to, as the elevation API reports it: an ISO country code for a national model, the model's own id otherwise. `245-de_by` and `249-de_th` are both `de`, `090-es-29` is `es`, `340-sonny-gb` is `sonny`. |
 
 Numbers are spaced so a source can be inserted between two others without
@@ -62,6 +62,7 @@ Every field below is required unless marked optional. No other keys are read.
 | `attributions` | array | What to display when this dataset is used. Must hold at least one entry — a dataset with none stops `dem-pyramid` from starting, because serving uncredited data is a licence breach. |
 | `attributions[].name` | string | The credit line **verbatim** as the licence asks for it, including any required rights-holder wording. Displayed as given; consumers do not reformat it. |
 | `attributions[].url` | string, optional | A page to link the credit to. Omit the key entirely when there is nowhere sensible to point. |
+| `shadingOnly` | boolean, optional | `true` for a dataset that only links a `mercator.tif`, its heights being another dataset's `source.<ext>`. The elevation API skips it. |
 | `osmSource` | string, optional | The `source=` tag for OSM data derived from this dataset. Set it only where the licence is known to allow use in OpenStreetMap; streamfinder marks data from a dataset without it for the mapper to check. |
 
 Several entries are normal where one dataset merges data from several
@@ -91,6 +92,12 @@ field here distinguishes.
 `scripts/build-ocean.sh`. Ranked last, it fills only where no DTM has data. The
 elevation API reads it after SRTM, for free reads too. It must
 stay out of `dem-pyramid`, whose prominence search takes nodata for the sea.
+
+`990-gedtm30`'s `mercator.tif` covers Europe only, at z13. `991-gedtm30-z12`,
+`992-gedtm30-z11` and `993-gedtm30-z10` shade the rest of the world in latitude
+bands — up to 62°, 62–77°, north of 77° — each built by `terrain-tiles`'
+`scripts/build-gedtm30.sh` at its zoom. They are `shadingOnly`: the global
+original is `990-gedtm30`'s `source.tif`.
 
 `995-water` fills the OSM water areas no DTM covers — lagoons, estuaries and
 lakes such as the IJsselmeer — each at one flat level taken from the DTMs on
