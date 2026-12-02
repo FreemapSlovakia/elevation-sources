@@ -34,7 +34,7 @@ GDAL opens a VRT through the link with its relative sources intact.
 
 | Part | Meaning |
 | --- | --- |
-| `NNN` | Precedence. The first source covering a point answers for it, so a **lower number outranks a higher one**. `990-gedtm30` is the global fallback for land; only its shading bands, `995-water` and `999-ocean` rank below it. `terrain-tiles` orders its sources by it too. |
+| `NNN` | Precedence. The first source covering a point answers for it, so a **lower number outranks a higher one**. `990-gedtm30` is the global fallback for land; only its shading bands and their fills, `995-water` and `999-ocean` rank below it. `terrain-tiles` orders its sources by it too. |
 | `slug` | Lowercase. The dataset's id downstream, and up to its first `-` or `_` the **model** it belongs to, as the elevation API reports it: an ISO country code for a national model, the model's own id otherwise. `245-de_by` and `249-de_th` are both `de`, `090-es-29` is `es`, `340-sonny-gb` is `sonny`. |
 
 Numbers are spaced so a source can be inserted between two others without
@@ -98,6 +98,12 @@ stay out of `dem-pyramid`, whose prominence search takes nodata for the sea.
 bands — up to 62°, 62–77°, north of 77° — each built by `terrain-tiles`'
 `scripts/build-gedtm30.sh` at its zoom. They are `shadingOnly`: the global
 original is `990-gedtm30`'s `source.tif`.
+
+`996-gedtm30-fill-z12`, `997-gedtm30-fill-z11` and `998-gedtm30-fill-z10`,
+also `shadingOnly`, fill each band's gaps that the ocean leaves, north of
+60° S: interpolated from the band, the ocean's 0 m and hand-drawn water
+polygons at their level, by `terrain-tiles`' `scripts/build-gedtm30-fill.sh`.
+`dem-pyramid` leaves them out, as it does `999-ocean`.
 
 `995-water` fills the OSM water areas no DTM covers — lagoons, estuaries and
 lakes such as the IJsselmeer — each at one flat level taken from the DTMs on

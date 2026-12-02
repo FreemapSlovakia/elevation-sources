@@ -1,0 +1,13 @@
+{
+  "shadingOnly": true,
+  "attributions": [
+    {
+      "name": "GEDTM30",
+      "url": "https://codeberg.org/openlandmap/GEDTM30"
+    },
+    {
+      "name": "© OpenStreetMap contributors",
+      "url": "https://osm.org/copyright"
+    }
+  ]
+}
