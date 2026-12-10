@@ -2,7 +2,8 @@
 
 The DTM sources behind Freemap's elevation API, terrain shading
 ([`terrain-tiles`](https://github.com/FreemapSlovakia/terrain-tiles)) and
-terrain pyramid, one directory per dataset.
+terrain pyramid, one directory per dataset; and in [`dsm/`](#surface-models-dsm)
+the surface models only `terrain-tiles` serves.
 
 Deployed to `/fm/storage1/backend.freemap.sk-data/elevation-sources` on fm6,
 where it is a checkout of this repository. Edit it here and pull there; a
@@ -115,6 +116,20 @@ The directory name without its number is what identifies a dataset
 downstream: `010-sk` becomes `sk`, `090-es-29` becomes `es_29` in the pyramid,
 and `terrain-tiles` credits `245-de_by` as `de_by`.
 
+## Surface models (`dsm/`)
+
+`dsm/` holds surface models — ground plus buildings and vegetation — laid out
+like the top level: `dsm/NNN-slug/` with `source.json` and `mercator.tif`.
+`terrain-tiles` serves them under `/dsm/`, each pixel from the first surface
+model with data, by these numbers; and under `/dsm-dtm/`, falling back to the
+terrain models above.
+
+Every other consumer reads only the top level and skips a directory without a
+`source.json`, so none of them sees `dsm/` or takes a surface for terrain.
+Keep it that way: no `source.json` in `dsm/` itself, and no surface model at
+the top level. A slug must not repeat one at the top level, as
+`terrain-tiles` credits both through one `/licenses`.
+
 ## Consumers
 
 - **Freemap's elevation API** (`freemap-v3-api`) — reads the rasters and
@@ -123,8 +138,8 @@ and `terrain-tiles` credits `245-de_by` as `de_by`.
   derives streams from the rasters in their own CRS, the first source with
   data in the area on top, and tags them from `osmSource` or these credits.
 - **[`terrain-tiles`](https://github.com/FreemapSlovakia/terrain-tiles)** —
-  serves elevation and shading tiles from the `mercator.tif` rasters and credits
-  them from here.
+  serves elevation and shading tiles from the `mercator.tif` rasters, the
+  surface models' under `/dsm/` and `/dsm-dtm/`, and credits them from here.
 - **[`dem-pyramid`](https://github.com/FreemapSlovakia/dem-pyramid)** — indexes
   the `mercator.tif` of every dataset that links one, in directory order, and
   reports per render which models answered it, with these credits. It holds no
