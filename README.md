@@ -75,13 +75,16 @@ providers: `340-sonny-gb` carries eight, one per survey it was compiled from.
    link to its raster; add `mercator.tif` once it is built for shading. Push.
 2. Pull on fm6.
 3. Once `mercator.tif` is linked, the dataset is in the pyramid: on the data
-   host run `dem-tool refresh`, `bin/index.sh` and restart `terrain`.
+   host run `bin/index.sh`, which measures the rasters itself, and restart
+   `terrain`, `terrain-tiles` and `freemap`. Leaving out `terrain-tiles` keeps
+   serving the old shading. `dem-tool check` says when the index lags the
+   source list.
 
 **Removing `mercator.tif` from a dataset the pyramid reads needs the same third
 step.** `dem-pyramid` refuses to start while its cache still holds a dataset
 that no longer links one, since it then has no credit to show for it — so unlink
-it here, then run `dem-tool refresh` on the data host. Otherwise the next
-restart of a running service is where it surfaces.
+it here, then run `bin/index.sh` on the data host. Otherwise the next restart
+of a running service is where it surfaces.
 
 This list is the superset. The Sonny datasets have no `mercator.tif`: they are
 served by the elevation API only — they bridge the gap between national data and
@@ -144,4 +147,4 @@ the top level. A slug must not repeat one at the top level, as
   the `mercator.tif` of every dataset that links one, in directory order, and
   reports per render which models answered it, with these credits. It holds no
   source list of its own: each raster's zoom and extent are measured by
-  `dem-tool refresh` and cached on the data host.
+  `dem-tool index-plan` and cached on the data host.
